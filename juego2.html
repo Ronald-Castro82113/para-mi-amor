@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Memoria ❤️</title>
+    <style>
+        :root {
+            --primario: #7e5fd3;
+            --fondo: #fff0f3;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--fondo);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h1 { font-size: 1.2rem; color: #590d22; text-align: center; }
+
+        /* Tablero */
+        .tablero-memoria {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 320px;
+            margin-top: 20px;
+        }
+
+        .carta {
+            width: 90px;
+            height: 90px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .carta-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .carta.volteada .carta-inner {
+            transform: rotateY(180deg);
+        }
+
+        .frontal, .trasera {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .frontal {
+            background-color: var(--primario);
+            color: white;
+            font-size: 2rem;
+        }
+
+        .trasera {
+            background-color: white;
+            transform: rotateY(180deg);
+            overflow: hidden;
+            border: 2px solid var(--primario);
+        }
+
+        .trasera img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Esto hace que la foto se ajuste al cuadro */
+        }
+
+        #mensaje-victoria {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .btn-final {
+            background: var(--primario);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>¿Qué tan buena es tu memoria, mi amor? ❤️</h1>
+
+    <div class="tablero-memoria" id="tablero"></div>
+
+    <div id="mensaje-victoria">
+        <h2>¡Lo lograste, Amor! 🧠❤️</h2>
+        <p>Nuestra familia, con nuestro Bumbo (pronto solucionamos lo de Bumbo)ejeje, Espero te esté gustando esté detalle 😚.</p>
+        <button class="btn-final" onclick="window.location.href='juego3.html'">Siguiente Juego ❤️</button>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN DE IMÁGENES ---
+        const fotos = [
+            "imagenes/foto1.jpg", 
+            "imagenes/foto2.jpg", 
+            "imagenes/foto3.jpg", 
+            "imagenes/foto4.jpg", 
+            "imagenes/foto5.jpg", 
+            "imagenes/foto6.jpg"
+        ];
+        // ---------------------------------
+
+        let mazo = [...fotos, ...fotos];
+        mazo.sort(() => Math.random() - 0.5);
+
+        let seleccionadas = [];
+        let parejasEncontradas = 0;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // NUEVO: Sonido al presionar cualquier cuadrito
+        function sonidoClick() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime); // Nota La
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function sonidoPareja() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // Nota Do
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.5); // Sube a La
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        const tablero = document.getElementById('tablero');
+
+        mazo.forEach((img, i) => {
+            const carta = document.createElement('div');
+            carta.className = 'carta';
+            carta.innerHTML = `
+                <div class="carta-inner">
+                    <div class="frontal">❤️</div>
+                    <div class="trasera"><img src="${img}"></div>
+                </div>
+            `;
+            // Se agrega sonidoClick() aquí
+            carta.onclick = () => { sonidoClick(); voltear(carta, img); };
+            tablero.appendChild(carta);
+        });
+
+        function voltear(carta, img) {
+            if (seleccionadas.length < 2 && !carta.classList.contains('volteada')) {
+                carta.classList.add('volteada');
+                seleccionadas.push({carta, img});
+
+                if (seleccionadas.length === 2) {
+                    const [s1, s2] = seleccionadas;
+                    if (s1.img === s2.img) {
+                        sonidoPareja();
+                        parejasEncontradas++;
+                        seleccionadas = [];
+                        if (parejasEncontradas === fotos.length) {
+                            setTimeout(() => document.getElementById('mensaje-victoria').style.display = 'block', 800);
+                        }
+                    } else {
+                        setTimeout(() => {
+                            s1.carta.classList.remove('volteada');
+                            s2.carta.classList.remove('volteada');
+                            seleccionadas = [];
+                        }, 1000);
+                    }
+                }
+            }
+        }
+
+    </script>
+</body>
+</html>

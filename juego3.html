@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Búsqueda del Amor ❤️</title>
+    <style>
+        :root { 
+            --primario: #ff4d6d; 
+            --secundario: #7e5fd3;
+            --fondo: #fff0f3; 
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--fondo);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            margin: 0;
+        }
+        h1 { color: #590d22; font-size: 1.5rem; }
+
+        .grid-busqueda {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .corazon-oculto {
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.3s, opacity 0.3s;
+            user-select: none;
+        }
+        .corazon-oculto:active { transform: scale(0.8); }
+        
+        /* Estilo del Alert Personalizado (Modal) */
+        #modal-nota {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 300px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .btn-modal {
+            background: var(--primario);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #mensaje-final {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            animation: fadeIn 1s;
+        }
+
+        .btn-wa {
+            background: #7248cd;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Encuentra las 5 notas ocultas 💌</h1>
+    <p>Busca en los corazones mis mensajes para ti...</p>
+
+    <div class="grid-busqueda" id="grid"></div>
+
+    <div id="modal-nota">
+        <div class="modal-content">
+            <h2 style="color: var(--primario)">¡Encontraste una nota! 💌</h2>
+            <p id="texto-nota"></p>
+            <button class="btn-modal" onclick="cerrarModal()">Seguir buscando ❤️</button>
+        </div>
+    </div>
+
+    <div id="mensaje-final">
+        <h2>¡Felicidades, mi detective favorita! 🕵️‍♀️❤️</h2>
+        <p>Has encontrado todos mis mensajes ocultos.</p>
+        <button class="btn-wa" onclick="window.location.href='animacion.html'">Siguiente</button>
+    </div>
+
+    <script>
+        const notas = [
+            "Eres lo mejor de mi vida, y perdón por no haber sido bueno contigo... ✨", 
+            "Amo nuestra familia, lo sabes! 👨‍👩‍👧‍👦", 
+            "Te elegiría mil veces más 💍",
+            "Siempre quiero que seas feliz!...",
+            "Dios sea el centro de nuestra vidas"
+        ];
+        
+        let notasEncontradas = 0;
+        const totalCorazones = 12;
+        const posicionesNotas = [];
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Sonidos
+        function sonidoEncontrar() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function sonidoError() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+        }
+
+        // Generar 4 posiciones aleatorias
+        while(posicionesNotas.length < 5) {
+            let r = Math.floor(Math.random() * totalCorazones);
+            if(!posicionesNotas.includes(r)) posicionesNotas.push(r);
+        }
+
+        const grid = document.getElementById('grid');
+
+        for(let i=0; i<totalCorazones; i++) {
+            const div = document.createElement('div');
+            div.className = 'corazon-oculto';
+            div.innerText = "❤️";
+            div.onclick = () => {
+                if(div.style.opacity === "0.3" || div.innerText === "💌") return;
+                
+                const indiceNota = posicionesNotas.indexOf(i);
+                if(indiceNota !== -1) {
+                    sonidoEncontrar();
+                    div.innerText = "💌";
+                    abrirModal(notas[notasEncontradas]);
+                    notasEncontradas++;
+                } else {
+                    sonidoError();
+                    div.style.opacity = "0.3";
+                }
+            };
+            grid.appendChild(div);
+        }
+
+        function abrirModal(mensaje) {
+            document.getElementById('texto-nota').innerText = mensaje;
+            document.getElementById('modal-nota').style.display = 'flex';
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-nota').style.display = 'none';
+            if(notasEncontradas === 5) {
+                document.getElementById('mensaje-final').style.display = 'block';
+                window.scrollTo(0, document.body.scrollHeight);
+            }
+        }
+
+
+    </script>
+</body>
+</html>

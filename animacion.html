@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Amor ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap');
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; font-family: 'Poppins', sans-serif;
+            background: #000;
+        }
+
+        /* Capas de color para desvanecimiento suave */
+        .capa-fondo {
+            position: absolute; width: 100%; height: 100%;
+            top: 0; left: 0; transition: opacity 5s ease-in-out;
+        }
+        
+        #dia { background: linear-gradient(to bottom, #4facfe, #00f2fe); opacity: 1; }
+        #atardecer { background: linear-gradient(to bottom, #e65245, #e6af48, #af4261); opacity: 0; }
+        #noche { background: linear-gradient(to bottom, #020111, #191621); opacity: 0; }
+
+        /* Pantalla de Entrada con Carta */
+        #intro {
+            position: fixed; width: 100%; height: 100%;
+            background: #fff0f3; display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-start;
+            z-index: 100; transition: opacity 1.5s ease;
+            overflow-y: auto; padding: 20px; box-sizing: border-box;
+        }
+
+        #carta-container {
+            max-width: 500px;
+            width: 100%;
+            color: #590d22;
+            line-height: 1.6;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .parrafo-carta {
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 1s ease;
+        }
+
+        .parrafo-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-empezar {
+            margin: 20px 0; padding: 15px 40px;
+            background: #ff4d6d; color: white; border: none;
+            border-radius: 30px; cursor: pointer; font-size: 1.1rem;
+            display: none; box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            flex-shrink: 0;
+        }
+
+        /* Elementos Celestes */
+        #sol {
+            position: absolute; width: 60px; height: 60px;
+            background: radial-gradient(circle, #fff700, #ff8c00);
+            border-radius: 50%; top: 10%; left: 10%;
+            box-shadow: 0 0 40px #ff8c00;
+            transition: transform 15s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 3s;
+        }
+
+        #luna {
+            position: absolute; width: 50px; height: 50px;
+            border-radius: 50%; bottom: -100px; right: 15%;
+            box-shadow: 12px 12px 0 0 #f0f0f0;
+            transform: rotate(-20deg);
+            transition: transform 12s ease-out;
+        }
+
+        /* Hojas de Otoño */
+        .hoja {
+            position: absolute; top: -50px; font-size: 20px;
+            pointer-events: none; animation: caer 8s linear forwards;
+        }
+        @keyframes caer {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg) translateX(80px); opacity: 0; }
+        }
+
+        /* Contenedor de Textos Animación */
+        #contenedor-textos {
+            position: absolute; width: 100%; top: 35%;
+            text-align: center; z-index: 10; padding: 0 20px; box-sizing: border-box;
+        }
+
+        .nombre-maylem {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem; color: #fff;
+            text-shadow: 0 0 15px rgba(0,0,0,0.3);
+            opacity: 0; transition: opacity 2s;
+        }
+
+        .subtexto {
+            font-size: 1rem; color: #fff; margin-top: 15px;
+            opacity: 0; transition: opacity 1.5s;
+            max-width: 80%; margin-left: auto; margin-right: auto;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+        }
+
+        /* Noche */
+        .estrellas { position: absolute; width: 100%; height: 100%; opacity: 0; transition: 5s; }
+        .estrella { position: absolute; background: white; border-radius: 50%; animation: brillo 2s infinite alternate; }
+        @keyframes brillo { from { opacity: 0.2; } to { opacity: 1; } }
+
+        .fugaz {
+            position: absolute; height: 1px; width: 60px;
+            background: linear-gradient(90deg, white, transparent);
+            opacity: 0; animation: animarFugaz 0.8s linear forwards;
+        }
+        @keyframes animarFugaz {
+            0% { transform: rotate(-45deg) translateX(0); opacity: 1; }
+            100% { transform: rotate(-45deg) translateX(-500px); opacity: 0; }
+        }
+
+        #mensaje-final {
+            position: absolute; bottom: 8%; width: 100%;
+            text-align: center; color: white; opacity: 0;
+            transition: opacity 3s ease; z-index: 20;
+        }
+
+        .btn-wa-final {
+            background: #25D366; color: white; text-decoration: none;
+            padding: 12px 25px; border-radius: 25px; display: inline-block;
+            margin-top: 10px; font-weight: 600; font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro">
+        <h2 style="color: #ff4d6d; margin-top: 20px;">Esta es la parte final... ❤️</h2>
+        <div id="carta-container">
+            </div>
+        <button class="btn-empezar" id="btnEmpezar" onclick="iniciarMagia()">Empezar sorpresa ❤️</button>
+    </div>
+
+    <div id="escenario">
+        <div id="dia" class="capa-fondo"></div>
+        <div id="atardecer" class="capa-fondo"></div>
+        <div id="noche" class="capa-fondo"></div>
+
+        <div id="sol"></div>
+        <div id="luna"></div>
+        <div class="estrellas" id="contenedorEstrellas"></div>
+
+        <div id="contenedor-textos">
+            <div class="nombre-maylem" id="nombre">Maylem</div>
+            <div class="subtexto" id="frase">Cada día a tu lado es un regalo...</div>
+        </div>
+        
+        <div id="mensaje-final">
+            <h2 style="font-size: 1.3rem;">Te amooo con mi corazón ❤️</h2>
+            <p style="font-size: 0.9rem;">Feliz día del amor y la amistad, Mi May...</p>
+            <a href="https://wa.me/969935969?text=...." class="btn-wa-final">Dime, ¿Llegaste hasta el final? ✌️</a>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        const textoCarta = [
+            "Amor mío:",
+            "Esta vez, me quedé hasta la madrugada para hacerte este detalle, no me he quedado programando el sistema para mi tienda porque en mi corazón está el querer agradarte y poder hacerte feliz así sea con cosas sencillas, que muchas veces se vuelven estúpidas creo ajajaj pero me he esforzado para darte esto.",
+            "tal vez yo sea muy raro para ti, sé perfectamente que muchas veces esperas de mí y no cumplo tus expectativas, para ser honesto puedo llegar ha concluir que casi siempre no te suplo a las necesidades que tienes, ni te quito las cargas, sé que soy muy malo, malo, malo, pero créeme te lo digo con lo profundo de mi corazón han sido muchas las veces que me he propuesto ser mejor para ti, para mis hijos, para Dios, para mi familia, pero al final triste y lamentablemente vuelvo a ser lo mismo, lucho con mi vida, en mi mente y en mi corazón con varias cosas, para mi son fuertes, son decepcionante, me duele en el alma, me parte en millones de pedazos, me derrumba, me debilita, me duelen los huesos, me ha vuelto a doler la garganta,",
+            "no sé, tal vez sea muy débil jejej, tal vez no, en todo caso sigo adelante con la única esperanza que tengo que es por gracia y misericordia, que es Cristo, esa esperanza muchas veces se me olvida, ¡miserable de mí!, pero Dios no se ha olvidado de mí, que bueno es Dios, pero no siempre logro sostener esa esperanza, y cuando no la puedo sostener esas luchas se vuelven muy fuerte, esas luchas no son porque tenga un deseo fuerte de morir, no, son situaciones internas que duelen y destrozan, sin embargo espero a futuro haber lidiado para que no dañe nada de lo que esta alrededor de mí,",
+            "mientras tanto me esfuerzo, trato de ser fuerte, trato de ignorar, trato de olvidarme, trato de no hacer caso y seguir adelante porque tengo una mujer muy buena, en verdad muy buena, te lo digo con mi corazón, muy buena, no miento, yo sé que puedes pensar que muchas veces no te haz portado muy buena como te digo, pero créeme para mi eres muy buena, por eso te digo no te preocupes, tu no tienes culpa, y en verdad no debes sentirte mal tu haces mucho, y lo que mereces es ser amada de verdad, yo lo hago o creo que lo hago,",
+            "no digo “creo” porque dude de amarte No, sino porque a lo mejor mi amor no es un amor como debería de ser, pero en mi concepto te amo, jejeje si soy loco, también lo sé, bueno lo que quería es darte un detalle bonito, espero lo haya logrado, pero que irónico que en este momento que se trata de amor de felicidad te esté diciendo cosas contrarias y que tienen que ver conmigo, pero bueno ya lo dije.",
+            "En todo caso Maylemcita de mi vida, te dedico este detalle con mucho amor, puse esos juegos porque son cosas que te gustan, y quería que este detalle lleve cosas que te gustan, porque al final este detalle es digital de mi área jejej pero como es algo que puedo desenvolverme lo quise aprovechar para ti con cosas que te gusten. Has sido de bendición en mi vida, gracias a Dios por tu vida amor de mi vida, espero que hayas disfrutado este detalle… para terminar presiona el ultimo botón de esta web. (las hojas de otoño y la luna cuarto menguante fueron inspiradas en ti.)"
+        ];
+
+        const frasesAnimacion = [
+            "Cada día a tu lado es un regalo...",
+            "Eres la luz en mis atardeceres...",
+            "Y eres la mujer mas hermosa que mis ojos han visto.",
+            "Gracias por ser mi San Valentín hoy y siempre. Te amo"
+        ];
+
+        // Función para mostrar la carta poco a poco
+        function mostrarCarta() {
+            const container = document.getElementById('carta-container');
+            let delay = 0;
+
+            textoCarta.forEach((texto, index) => {
+                setTimeout(() => {
+                    const p = document.createElement('p');
+                    p.className = 'parrafo-carta';
+                    p.innerText = texto;
+                    container.appendChild(p);
+                    
+                    // Pequeño delay para la animación de entrada
+                    setTimeout(() => {
+                        p.classList.add('parrafo-visible');
+                        // Scroll automático hacia abajo para móviles
+                        document.getElementById('intro').scrollTo({
+                            top: document.getElementById('intro').scrollHeight,
+                            behavior: 'smooth'
+                        });
+                    }, 100);
+
+                    // Si es el último párrafo, mostrar botón
+                    if(index === textoCarta.length - 1) {
+                        setTimeout(() => {
+                            document.getElementById('btnEmpezar').style.display = 'block';
+                        }, 1500);
+                    }
+                }, delay);
+                delay += 3500; // 3.5 segundos entre párrafos para lectura cómoda
+            });
+        }
+
+        // Iniciar el proceso al cargar
+        window.onload = mostrarCarta;
+
+        function tocarNota(freq, vol, start, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0, start);
+            gain.gain.linearRampToValueAtTime(vol, start + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(start); osc.stop(start + duration);
+        }
+
+        function musicaMelodica() {
+            const notas = [261.63, 329.63, 392.00, 523.25, 440.00, 392.00];
+            let t = audioCtx.currentTime;
+            for(let i=0; i<30; i++) {
+                tocarNota(notas[i % notas.length], 0.05, t + (i * 0.8), 2);
+            }
+        }
+
+        function iniciarMagia() {
+            musicaMelodica();
+            document.getElementById('intro').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro').style.display = 'none';
+                ejecutarSecuencia();
+            }, 1500);
+        }
+
+        function cambiarFrase(i) {
+            const el = document.getElementById('frase');
+            el.style.opacity = 0;
+            setTimeout(() => {
+                el.innerText = frasesAnimacion[i];
+                el.style.opacity = 1;
+            }, 1500);
+        }
+
+        function ejecutarSecuencia() {
+            const sol = document.getElementById('sol');
+            const luna = document.getElementById('luna');
+            const nombre = document.getElementById('nombre');
+            const atardecer = document.getElementById('atardecer');
+            const noche = document.getElementById('noche');
+
+            nombre.style.opacity = '1';
+            document.getElementById('frase').style.opacity = '1';
+            const hojasInt = setInterval(crearHoja, 400);
+
+            setTimeout(() => {
+                atardecer.style.opacity = '1';
+                sol.style.transform = 'translate(30vw, 40vh)';
+                cambiarFrase(1);
+            }, 4000);
+
+            setTimeout(() => {
+                noche.style.opacity = '1';
+                sol.style.opacity = '0';
+                clearInterval(hojasInt);
+                cambiarFrase(2);
+                luna.style.transform = 'translateY(-80vh)';
+                document.getElementById('contenedorEstrellas').style.opacity = '1';
+                crearEstrellas();
+                setInterval(lanzarFugaz, 2000);
+            }, 10000);
+
+            setTimeout(() => {
+                cambiarFrase(3);
+                document.getElementById('mensaje-final').style.opacity = '1';
+                tocarNota(523.25, 0.1, audioCtx.currentTime, 3);
+            }, 16000);
+        }
+
+        function crearHoja() {
+            const h = document.createElement('div');
+            h.className = 'hoja';
+            h.innerText = ['🍁','🍂','🍃'][Math.floor(Math.random()*3)];
+            h.style.left = Math.random() * 100 + 'vw';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 8000);
+        }
+
+        function crearEstrellas() {
+            const cont = document.getElementById('contenedorEstrellas');
+            for(let i=0; i<80; i++) {
+                const e = document.createElement('div');
+                e.className = 'estrella';
+                const s = Math.random()*2+'px';
+                e.style.width = s; e.style.height = s;
+                e.style.top = Math.random()*100+'%';
+                e.style.left = Math.random()*100+'%';
+                cont.appendChild(e);
+            }
+        }
+
+        function lanzarFugaz() {
+            const f = document.createElement('div');
+            f.className = 'fugaz';
+            f.style.top = Math.random()*40+'%';
+            f.style.left = '100%';
+            document.body.appendChild(f);
+            setTimeout(() => f.remove(), 800);
+        }
+    </script>
+</body>
+</html>
